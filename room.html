@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Rooms Demo</title>
+</head>
+<body>
+  <h1>Room List</h1>
+  <ul id="roomList"></ul>
+
+  <h2>Add New Room</h2>
+  <form id="roomForm">
+    <input type="text" id="name" placeholder="Name" required>
+    <input type="number" id="capacity" placeholder="Capacity">
+    <input type="text" id="type" placeholder="Type (Lab/Classroom)">
+    <input type="text" id="status" placeholder="Status (Available/Booked)">
+    <button type="submit">Add Room</button>
+  </form>
+
+  <script>
+    const API_URL = "http://localhost:3000/rooms"; 
+
+    async function loadRooms() {
+      const res = await fetch(API_URL);
+      const rooms = await res.json();
+      const list = document.getElementById('roomList');
+      list.innerHTML = '';
+      rooms.forEach(r => {
+        const li = document.createElement('li');
+        li.textContent = `${r.id}: ${r.name} (${r.type}, ${r.capacity || '-'} seats) - ${r.status}`;
+        list.appendChild(li);
+      });
+    }
+
+    document.getElementById('roomForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const room = {
+        name: document.getElementById('name').value,
+        capacity: Number(document.getElementById('capacity').value),
+        type: document.getElementById('type').value,
+        status: document.getElementById('status').value
+      };
+      await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(room)
+      });
+      document.getElementById('roomForm').reset();
+      loadRooms();
+    });
+
+    loadRooms();
+  </script>
+</body>
+</html>
